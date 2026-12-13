@@ -25,8 +25,8 @@ API_BASE="${SNAKE3310_API_BASE:-https://api.github.com}"
 VERSION="${SNAKE3310_VERSION:-latest}"
 INSTALL_DIR="${SNAKE3310_INSTALL_DIR:-$HOME/.local/bin}"
 
-PRIMARY_ASSET="snake3310-x86_64-unknown-linux-musl.tar.gz"
-FALLBACK_ASSET="snake3310-x86_64-unknown-linux-gnu.tar.gz"
+PRIMARY_ASSET="snake3310-x86_64-unknown-linux-gnu.tar.gz"
+FALLBACK_ASSET="snake3310-x86_64-unknown-linux-musl.tar.gz"
 
 say() {
     printf '  %s\n' "$1"

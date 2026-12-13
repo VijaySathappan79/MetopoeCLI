@@ -208,7 +208,7 @@ Each asset also has a `.sha256` checksum file next to it.
 | Operating system | Release asset | Contents |
 |:---|:---|:---|
 | Windows x64 | `snake3310-x86_64-pc-windows-msvc.zip` | `snake3310.exe` (installs to `%LOCALAPPDATA%\Programs\snake3310`) |
-| Ubuntu / Linux x86_64 | `snake3310-x86_64-unknown-linux-musl.tar.gz` | `snake3310` (installs to `~/.local/bin`) |
+| Ubuntu / Linux x86_64 | `snake3310-x86_64-unknown-linux-gnu.tar.gz` | `snake3310` (installs to `~/.local/bin`) |
 
 > The one-command installers need a **published release** with these assets.
 > Until the first release is published they stop with a
