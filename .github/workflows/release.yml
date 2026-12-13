@@ -1,9 +1,19 @@
 name: Release
 
+# Publishes downloadable binaries when a version tag (v*) is pushed.
+# The tag must match the version in Cargo.toml (e.g. tag v1.0.0 for
+# version = "1.0.0"); the workflow fails otherwise. It can also be run
+# manually from the Actions tab (workflow_dispatch) to build and upload
+# workflow artifacts without creating a GitHub Release.
+
 on:
   push:
     tags:
       - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   release:
@@ -24,38 +34,72 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Verify tag matches Cargo.toml version
+        if: startsWith(github.ref, 'refs/tags/')
+        shell: bash
+        run: |
+          version="$(grep -E '^version[[:space:]]*=' Cargo.toml | head -n 1 | cut -d '"' -f 2)"
+          if [ "$GITHUB_REF_NAME" != "v$version" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match Cargo.toml version $version. Bump the version in Cargo.toml or push a v$version tag."
+            exit 1
+          fi
+          echo "Tag $GITHUB_REF_NAME matches Cargo.toml version $version."
+
       - name: Install Rust toolchain
         uses: dtolnay/rust-toolchain@stable
         with:
           targets: ${{ matrix.target }}
 
-      - name: Install musl targets (Linux)
+      - name: Install musl tools (Linux)
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
           sudo apt-get install -y musl-tools musl-dev
 
+      - name: Run tests
+        run: cargo test --release --target ${{ matrix.target }}
+
       - name: Build release binary
-        run: |
-          cargo build --release --target ${{ matrix.target }}
+        run: cargo build --release --target ${{ matrix.target }}
+
+      - name: Smoke-test the binary
+        shell: bash
+        run: ./target/${{ matrix.target }}/release/snake3310${{ runner.os == 'Windows' && '.exe' || '' }} --version
 
       - name: Package artifact (Linux)
         if: runner.os == 'Linux'
+        shell: bash
         run: |
           mkdir -p dist
           cp target/${{ matrix.target }}/release/snake3310 dist/snake3310
           tar -czf ${{ matrix.artifact }} -C dist snake3310
+          sha256sum ${{ matrix.artifact }} > ${{ matrix.artifact }}.sha256
 
       - name: Package artifact (Windows)
         if: runner.os == 'Windows'
+        shell: pwsh
         run: |
-          mkdir -p dist
-          cp target/${{ matrix.target }}/release/snake3310.exe dist/snake3310.exe
-          7z a ${{ matrix.artifact }} dist/snake3310.exe
+          New-Item -ItemType Directory -Force -Path dist | Out-Null
+          Copy-Item -LiteralPath "target/${{ matrix.target }}/release/snake3310.exe" -Destination "dist/snake3310.exe"
+          Compress-Archive -LiteralPath "dist/snake3310.exe" -DestinationPath "${{ matrix.artifact }}" -Force
+          $hash = (Get-FileHash -Algorithm SHA256 -LiteralPath "${{ matrix.artifact }}").Hash.ToLowerInvariant()
+          Set-Content -LiteralPath "${{ matrix.artifact }}.sha256" -Value "$hash  ${{ matrix.artifact }}"
 
-      - name: Create GitHub Release
+      - name: Upload workflow artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: |
+            ${{ matrix.artifact }}
+            ${{ matrix.artifact }}.sha256
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
         with:
-          files: ${{ matrix.artifact }}
+          files: |
+            ${{ matrix.artifact }}
+            ${{ matrix.artifact }}.sha256
+          fail_on_unmatched_files: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

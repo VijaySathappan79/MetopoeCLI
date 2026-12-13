@@ -1,16 +1,27 @@
 #!/usr/bin/env sh
 # SNAKE // 3310 — installer for x86_64 Linux.
 #
-#   curl -fsSL https://raw.githubusercontent.com/USERNAME/snake-3310/main/install.sh | bash
+#   curl -fsSL https://raw.githubusercontent.com/VijaySathappan79/MetopoeCLI/main/install.sh | bash
+#
+# Resolves the latest (or requested) published GitHub Release through the
+# GitHub API, verifies that the expected Linux asset exists in that release,
+# downloads it, verifies the downloaded size against the asset metadata, and
+# installs the binary. No Rust toolchain is required.
+#
+# A release must actually be published first (see the Releases page).
+# Maintainers publish one by pushing a version tag such as v1.0.0, which
+# triggers .github/workflows/release.yml.
 #
 # Environment overrides:
 #   SNAKE3310_VERSION=1.0.0     install a specific release tag
 #   SNAKE3310_INSTALL_DIR=...   install somewhere other than ~/.local/bin
 #   SNAKE3310_NO_PATH=1         do not edit shell startup files
+#   SNAKE3310_API_BASE=...      GitHub API base URL (default https://api.github.com)
 
 set -eu
 
-REPO="USERNAME/snake-3310"
+REPO="VijaySathappan79/MetopoeCLI"
+API_BASE="${SNAKE3310_API_BASE:-https://api.github.com}"
 VERSION="${SNAKE3310_VERSION:-latest}"
 INSTALL_DIR="${SNAKE3310_INSTALL_DIR:-$HOME/.local/bin}"
 
@@ -54,42 +65,101 @@ esac
 command -v curl >/dev/null 2>&1 || fail "curl is required."
 command -v tar >/dev/null 2>&1 || fail "tar is required."
 
-if [ "$VERSION" = "latest" ]; then
-    BASE_URL="https://github.com/$REPO/releases/latest/download"
-else
-    TAG="$VERSION"
-    case "$TAG" in
-        v*) ;;
-        *) TAG="v$TAG" ;;
-    esac
-    BASE_URL="https://github.com/$REPO/releases/download/$TAG"
-fi
-
 TMP_DIR="$(mktemp -d 2>/dev/null || mktemp -d -t snake3310)"
 cleanup() {
     rm -rf "$TMP_DIR"
 }
 trap cleanup EXIT HUP INT TERM
 
-ARCHIVE=""
+# ---------------------------------------------------------------------------
+# Resolve the release and verify the expected asset via the GitHub API
+# ---------------------------------------------------------------------------
 
-download() {
-    asset="$1"
-    url="$BASE_URL/$asset"
-    say "Trying $asset..."
-    if curl -fL --proto '=https' --tlsv1.2 --retry 3 --retry-delay 1 \
-        -H "User-Agent: snake3310-installer" \
-        -o "$TMP_DIR/$asset" "$url" 2>/dev/null; then
-        ARCHIVE="$TMP_DIR/$asset"
-        return 0
-    fi
-    rm -f "$TMP_DIR/$asset"
-    return 1
-}
+if [ "$VERSION" = "latest" ]; then
+    API_URL="$API_BASE/repos/$REPO/releases/latest"
+    RELEASE_PAGE="https://github.com/$REPO/releases/latest"
+else
+    TAG="$VERSION"
+    case "$TAG" in
+        v*) ;;
+        *) TAG="v$TAG" ;;
+    esac
+    API_URL="$API_BASE/repos/$REPO/releases/tags/$TAG"
+    RELEASE_PAGE="https://github.com/$REPO/releases/tag/$TAG"
+fi
 
 say "Release: $VERSION"
-download "$PRIMARY_ASSET" || download "$FALLBACK_ASSET" || \
-    fail "No release binary found at $BASE_URL. See https://github.com/$REPO/releases."
+say "Looking up a Linux asset in https://github.com/$REPO/releases ..."
+
+if ! curl -fsSL --proto '=https' --tlsv1.2 --retry 3 --retry-delay 1 \
+    -H "User-Agent: snake3310-installer" \
+    -H "Accept: application/vnd.github+json" \
+    -o "$TMP_DIR/release.json" "$API_URL" 2>/dev/null; then
+    fail "No published GitHub release was found for $REPO (requested: $VERSION), or the GitHub API could not be reached. A release must be published before the one-command installer can work: see https://github.com/$REPO/releases"
+fi
+
+# Prints "<browser_download_url> <size>" for the named asset, or nothing.
+find_asset() {
+    if command -v python3 >/dev/null 2>&1; then
+        python3 - "$TMP_DIR/release.json" "$1" <<'PY'
+import json, sys
+with open(sys.argv[1]) as fh:
+    release = json.load(fh)
+for asset in release.get("assets", []):
+    if asset.get("name") == sys.argv[2]:
+        print("{} {}".format(asset.get("browser_download_url", ""), asset.get("size", "")))
+        break
+PY
+    else
+        asset_url="$(tr -d '\n' <"$TMP_DIR/release.json" | grep -o "\"browser_download_url\"[[:space:]]*:[[:space:]]*\"[^\"]*/$1\"" | head -n 1 | sed 's/.*"\(https*:\/\/[^"]*\)"/\1/')"
+        if [ -n "$asset_url" ]; then
+            printf '%s\n' "$asset_url"
+        fi
+    fi
+}
+
+ASSET_NAME=""
+ASSET_URL=""
+ASSET_SIZE=""
+
+for candidate in "$PRIMARY_ASSET" "$FALLBACK_ASSET"; do
+    say "Checking for $candidate..."
+    result="$(find_asset "$candidate")"
+    candidate_url="$(printf '%s' "$result" | awk '{print $1}')"
+    candidate_size="$(printf '%s' "$result" | awk '{print $2}')"
+    case "$candidate_url" in
+        http://* | https://*)
+            ASSET_NAME="$candidate"
+            ASSET_URL="$candidate_url"
+            ASSET_SIZE="$candidate_size"
+            break
+            ;;
+    esac
+done
+
+[ -n "$ASSET_NAME" ] || fail "The requested release does not contain a Linux x86_64 asset ($PRIMARY_ASSET or $FALLBACK_ASSET). See $RELEASE_PAGE"
+
+ARCHIVE="$TMP_DIR/$ASSET_NAME"
+
+say "Downloading $ASSET_URL ..."
+if ! curl -fL --proto '=https' --tlsv1.2 --retry 3 --retry-delay 1 \
+    -H "User-Agent: snake3310-installer" \
+    -o "$ARCHIVE" "$ASSET_URL" 2>/dev/null; then
+    fail "Could not download $ASSET_URL"
+fi
+
+[ -s "$ARCHIVE" ] || fail "The downloaded file is empty."
+
+case "$ASSET_SIZE" in
+    '' | *[!0-9]*) ;;
+    *)
+        if [ "$ASSET_SIZE" -gt 0 ]; then
+            actual_size="$(wc -c <"$ARCHIVE" | tr -d ' ')"
+            [ "$actual_size" = "$ASSET_SIZE" ] || \
+                fail "Downloaded file size mismatch (expected $ASSET_SIZE bytes, got $actual_size bytes). The download may be incomplete or corrupted; please retry."
+        fi
+        ;;
+esac
 
 say "Unpacking..."
 tar -xzf "$ARCHIVE" -C "$TMP_DIR" || fail "Could not unpack the release archive."

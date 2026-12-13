@@ -185,9 +185,52 @@ Start playing:
 snake3310
 ```
 
+The installers resolve the release through the GitHub API, verify that the
+expected asset exists in it, check the downloaded size, and only then install.
+No Rust or Cargo is required. To install a specific version instead of the
+latest release:
+
+```powershell
+# Windows PowerShell (after downloading install.ps1)
+.\install.ps1 -Version 1.0.0
+```
+
+```bash
+# Ubuntu / Linux
+SNAKE3310_VERSION=1.0.0 bash install.sh
+```
+
 ### Download a release
 
 Prebuilt standalone executables for Windows and Ubuntu are on the [Releases page](https://github.com/VijaySathappan79/MetopoeCLI/releases).
+Each asset also has a `.sha256` checksum file next to it.
+
+| Operating system | Release asset | Contents |
+|:---|:---|:---|
+| Windows x64 | `snake3310-x86_64-pc-windows-msvc.zip` | `snake3310.exe` (installs to `%LOCALAPPDATA%\Programs\snake3310`) |
+| Ubuntu / Linux x86_64 | `snake3310-x86_64-unknown-linux-musl.tar.gz` | `snake3310` (installs to `~/.local/bin`) |
+
+> The one-command installers need a **published release** with these assets.
+> Until the first release is published they stop with a
+> "No published GitHub release was found" message instead of failing obscurely.
+
+### For maintainers: publishing a release
+
+Releases are built by GitHub Actions (`.github/workflows/release.yml`) for
+Windows x64 and Ubuntu/Linux x64 whenever a `v*` tag is pushed. The tag must
+match the `version` in `Cargo.toml`, or the workflow refuses to publish.
+
+```bash
+# 1. Bump `version` in Cargo.toml (e.g. to 1.0.0) and commit
+# 2. Tag and push:
+git tag v1.0.0
+git push origin v1.0.0
+# 3. Wait for the Release workflow, then confirm the assets exist on:
+#    https://github.com/VijaySathappan79/MetopoeCLI/releases
+```
+
+The workflow can also be run manually from the Actions tab to build the
+binaries as workflow artifacts without publishing a release.
 
 ### Build from source
 
@@ -377,7 +420,7 @@ Keep changes focused and in the spirit of the project: classic Snake, nothing mo
 | ✅ Done | Game over screen with new-best indicator |
 | ✅ Done | Optional terminal-bell sound |
 | ✅ Done | Compact layout for small terminals |
-| ✅ Done | One-command installers and GitHub Releases for Windows and Linux |
+| ✅ Done | One-command installers for Windows and Linux (first GitHub Release pending — maintainers push a `v*` tag) |
 | 🔜 Planned | Prebuilt macOS release and installer |
 | 🔜 Planned | Additional retro color themes |
 | 🔜 Planned | Automated tests for the game engine |
