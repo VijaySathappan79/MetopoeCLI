@@ -1,0 +1,27 @@
+[package]
+name = "snake3310"
+version = "1.0.0"
+edition = "2021"
+description = "SNAKE // 3310 — the classic Nokia Snake, rebuilt as a terminal arcade game."
+license = "MIT"
+repository = "https://github.com/USERNAME/snake-3310"
+readme = "README.md"
+keywords = ["snake", "game", "terminal", "nokia", "ratatui"]
+categories = ["games", "command-line-utilities"]
+
+[[bin]]
+name = "snake3310"
+path = "src/main.rs"
+
+[dependencies]
+crossterm = "0.28"
+rand = "0.8"
+ratatui = "0.29"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+strip = true

@@ -1,0 +1,6 @@
+/target
+/preview.txt
+/snake-tests.exe
+*.pdb
+.DS_Store
+Thumbs.db
