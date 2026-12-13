@@ -193,7 +193,20 @@ impl ScoreStore {
 }
 
 pub fn save_path() -> PathBuf {
-    data_dir().join("scores.json")
+    let path = data_dir().join("scores.json");
+    // One-time migration: if there is no save file in the current
+    // (metopoe) folder yet but one exists in the legacy folder, copy it
+    // over so existing scores and settings are preserved.
+    if custom_data_dir().is_none() && !path.exists() {
+        let legacy = legacy_data_dir().join("scores.json");
+        if legacy != path && legacy.exists() {
+            if let Some(parent) = path.parent() {
+                let _ = fs::create_dir_all(parent);
+            }
+            let _ = fs::copy(&legacy, &path);
+        }
+    }
+    path
 }
 
 fn custom_data_dir() -> Option<PathBuf> {
@@ -210,9 +223,9 @@ fn data_dir() -> PathBuf {
         return custom;
     }
     if let Some(appdata) = env::var_os("APPDATA") {
-        return PathBuf::from(appdata).join("snake3310");
+        return PathBuf::from(appdata).join("metopoe");
     }
-    home_dir().join(".snake3310")
+    home_dir().join(".metopoe")
 }
 
 #[cfg(target_os = "macos")]
@@ -223,7 +236,7 @@ fn data_dir() -> PathBuf {
     home_dir()
         .join("Library")
         .join("Application Support")
-        .join("snake3310")
+        .join("metopoe")
 }
 
 #[cfg(not(any(target_os = "windows", target_os = "macos")))]
@@ -231,6 +244,32 @@ fn data_dir() -> PathBuf {
     if let Some(custom) = custom_data_dir() {
         return custom;
     }
+    if let Some(data_home) = env::var_os("XDG_DATA_HOME") {
+        return PathBuf::from(data_home).join("metopoe");
+    }
+    home_dir().join(".local").join("share").join("metopoe")
+}
+
+/// Folder used before the metopoe rename, kept only so existing save
+/// files can be migrated one time (see `save_path`).
+#[cfg(target_os = "windows")]
+fn legacy_data_dir() -> PathBuf {
+    if let Some(appdata) = env::var_os("APPDATA") {
+        return PathBuf::from(appdata).join("snake3310");
+    }
+    home_dir().join(".snake3310")
+}
+
+#[cfg(target_os = "macos")]
+fn legacy_data_dir() -> PathBuf {
+    home_dir()
+        .join("Library")
+        .join("Application Support")
+        .join("snake3310")
+}
+
+#[cfg(not(any(target_os = "windows", target_os = "macos")))]
+fn legacy_data_dir() -> PathBuf {
     if let Some(data_home) = env::var_os("XDG_DATA_HOME") {
         return PathBuf::from(data_home).join("snake3310");
     }

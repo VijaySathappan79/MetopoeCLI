@@ -283,11 +283,11 @@ High scores, settings and the local leaderboard are stored as JSON:
 
 | OS | Location |
 |:---|:---|
-| Windows | `%APPDATA%\snake3310\scores.json` |
-| macOS | `~/Library/Application Support/snake3310/scores.json` |
-| Linux | `~/.local/share/snake3310/scores.json` |
+| Windows | `%APPDATA%\metopoe\scores.json` |
+| macOS | `~/Library/Application Support/metopoe/scores.json` |
+| Linux | `~/.local/share/metopoe/scores.json` |
 
-Override the location with the `METOPOE_DATA_DIR` environment variable (the legacy `SNAKE3310_DATA_DIR` spelling is also accepted). The `snake3310` folder name is kept so existing save files are found unchanged.
+Override the location with the `METOPOE_DATA_DIR` environment variable. Existing save files from the previous folder name are migrated automatically on first run.
 
 ## Technology Stack
 
