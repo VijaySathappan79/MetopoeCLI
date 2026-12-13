@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="40" viewBox="0 0 900 40" role="img" aria-label="Snake eating pellets divider">
+  <line x1="20" y1="20" x2="880" y2="20" stroke="#9bbc0f" stroke-opacity="0.55" stroke-width="4" stroke-dasharray="4 16"/>
+  <g>
+    <rect x="-4" y="-4" width="8" height="8" fill="#9bbc0f" fill-opacity="0.4"><animateMotion dur="6s" begin="-5.58s" repeatCount="indefinite" path="M-60,20 H960"/></rect>
+    <rect x="-4" y="-4" width="8" height="8" fill="#9bbc0f" fill-opacity="0.55"><animateMotion dur="6s" begin="-5.64s" repeatCount="indefinite" path="M-60,20 H960"/></rect>
+    <rect x="-4" y="-4" width="8" height="8" fill="#9bbc0f" fill-opacity="0.7"><animateMotion dur="6s" begin="-5.7s" repeatCount="indefinite" path="M-60,20 H960"/></rect>
+    <rect x="-4" y="-4" width="8" height="8" fill="#9bbc0f" fill-opacity="0.85"><animateMotion dur="6s" begin="-5.76s" repeatCount="indefinite" path="M-60,20 H960"/></rect>
+    <rect x="-4" y="-4" width="8" height="8" fill="#9bbc0f"><animateMotion dur="6s" begin="-5.82s" repeatCount="indefinite" path="M-60,20 H960"/></rect>
+    <rect x="-4" y="-4" width="8" height="8" fill="#9bbc0f"><animateMotion dur="6s" begin="-5.88s" repeatCount="indefinite" path="M-60,20 H960"/></rect>
+    <rect x="-4" y="-4" width="8" height="8" fill="#9bbc0f"><animateMotion dur="6s" begin="-5.94s" repeatCount="indefinite" path="M-60,20 H960"/></rect>
+    <rect x="-5" y="-5" width="10" height="10" fill="#c7f23a"><animateMotion dur="6s" begin="-6s" repeatCount="indefinite" path="M-60,20 H960"/></rect>
+  </g>
+</svg>

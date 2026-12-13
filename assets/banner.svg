@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="300" viewBox="0 0 900 300" role="img" aria-label="MetopoeCLI - The Classic Never Dies.">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="45%" r="75%">
+      <stop offset="0%" stop-color="#14301a"/>
+      <stop offset="100%" stop-color="#07130a"/>
+    </radialGradient>
+    <pattern id="px" width="10" height="10" patternUnits="userSpaceOnUse">
+      <rect width="9" height="9" fill="#9bbc0f" opacity="0.06"/>
+    </pattern>
+    <pattern id="scan" width="4" height="4" patternUnits="userSpaceOnUse">
+      <rect width="4" height="1" fill="#000" opacity="0.28"/>
+    </pattern>
+    <filter id="glow" x="-20%" y="-60%" width="140%" height="220%">
+      <feGaussianBlur stdDeviation="5" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <clipPath id="typed">
+      <rect x="220" y="190" height="60" width="0">
+        <animate attributeName="width" from="0" to="470" dur="2.2s" begin="0.6s" fill="freeze"/>
+      </rect>
+    </clipPath>
+  </defs>
+
+  <rect width="900" height="300" rx="14" fill="url(#bg)"/>
+  <rect width="900" height="300" rx="14" fill="url(#px)"/>
+
+  <!-- frame -->
+  <path d="M20,20 H880 V280 H20 Z" fill="none" stroke="#9bbc0f" stroke-opacity="0.3" stroke-width="2"/>
+
+  <!-- HUD -->
+  <g font-family="'Courier New', Courier, monospace" font-size="15" fill="#9bbc0f" opacity="0.85">
+    <text x="48" y="60">SCORE 0120</text>
+    <text x="852" y="60" text-anchor="end">HI 0450</text>
+  </g>
+
+  <!-- title -->
+  <g filter="url(#glow)">
+    <text x="450" y="152" text-anchor="middle" font-family="'Courier New', Courier, monospace"
+          font-size="96" font-weight="700" letter-spacing="8" fill="#9bbc0f">METOPOECLI
+      <animate attributeName="opacity" values="1;0.9;1;0.96;1;1;0.93;1" dur="5s" repeatCount="indefinite"/>
+    </text>
+  </g>
+
+  <!-- typed tagline -->
+  <g clip-path="url(#typed)">
+    <text x="450" y="226" text-anchor="middle" font-family="'Courier New', Courier, monospace"
+          font-size="26" letter-spacing="4" fill="#c7f23a">THE CLASSIC NEVER DIES.</text>
+  </g>
+  <rect y="203" width="14" height="28" fill="#c7f23a">
+    <animate attributeName="x" from="218" to="690" dur="2.2s" begin="0.6s" fill="freeze"/>
+    <animate attributeName="opacity" values="1;1;0;0" keyTimes="0;0.5;0.5;1" dur="0.9s" repeatCount="indefinite"/>
+  </rect>
+
+  <!-- press start -->
+  <text x="450" y="262" text-anchor="middle" font-family="'Courier New', Courier, monospace"
+        font-size="14" letter-spacing="5" fill="#9bbc0f">
+    PRESS ENTER
+    <animate attributeName="opacity" values="1;1;0;0" keyTimes="0;0.55;0.55;1" dur="1.4s" repeatCount="indefinite"/>
+  </text>
+
+  <!-- pellets -->
+  <rect x="104" y="228" width="12" height="12" fill="#c7f23a">
+    <animate attributeName="opacity" values="1;0.2;1" dur="0.9s" repeatCount="indefinite"/>
+  </rect>
+  <rect x="784" y="228" width="12" height="12" fill="#c7f23a">
+    <animate attributeName="opacity" values="1;0.2;1" dur="0.9s" begin="0.4s" repeatCount="indefinite"/>
+  </rect>
+
+  <!-- snake circling the frame (tail first, head last so it draws on top) -->
+  <g>
+    <rect x="-6" y="-6" width="12" height="12" fill="#9bbc0f" fill-opacity="0.35"><animateMotion dur="8s" begin="-7.45s" repeatCount="indefinite" path="M20,20 H880 V280 H20 Z"/></rect>
+    <rect x="-6" y="-6" width="12" height="12" fill="#9bbc0f" fill-opacity="0.4"><animateMotion dur="8s" begin="-7.5s" repeatCount="indefinite" path="M20,20 H880 V280 H20 Z"/></rect>
+    <rect x="-6" y="-6" width="12" height="12" fill="#9bbc0f" fill-opacity="0.45"><animateMotion dur="8s" begin="-7.55s" repeatCount="indefinite" path="M20,20 H880 V280 H20 Z"/></rect>
+    <rect x="-6" y="-6" width="12" height="12" fill="#9bbc0f" fill-opacity="0.5"><animateMotion dur="8s" begin="-7.6s" repeatCount="indefinite" path="M20,20 H880 V280 H20 Z"/></rect>
+    <rect x="-6" y="-6" width="12" height="12" fill="#9bbc0f" fill-opacity="0.6"><animateMotion dur="8s" begin="-7.65s" repeatCount="indefinite" path="M20,20 H880 V280 H20 Z"/></rect>
+    <rect x="-6" y="-6" width="12" height="12" fill="#9bbc0f" fill-opacity="0.7"><animateMotion dur="8s" begin="-7.7s" repeatCount="indefinite" path="M20,20 H880 V280 H20 Z"/></rect>
+    <rect x="-6" y="-6" width="12" height="12" fill="#9bbc0f" fill-opacity="0.8"><animateMotion dur="8s" begin="-7.75s" repeatCount="indefinite" path="M20,20 H880 V280 H20 Z"/></rect>
+    <rect x="-6" y="-6" width="12" height="12" fill="#9bbc0f" fill-opacity="0.9"><animateMotion dur="8s" begin="-7.8s" repeatCount="indefinite" path="M20,20 H880 V280 H20 Z"/></rect>
+    <rect x="-6" y="-6" width="12" height="12" fill="#9bbc0f"><animateMotion dur="8s" begin="-7.85s" repeatCount="indefinite" path="M20,20 H880 V280 H20 Z"/></rect>
+    <rect x="-6" y="-6" width="12" height="12" fill="#9bbc0f"><animateMotion dur="8s" begin="-7.9s" repeatCount="indefinite" path="M20,20 H880 V280 H20 Z"/></rect>
+    <rect x="-6" y="-6" width="12" height="12" fill="#9bbc0f"><animateMotion dur="8s" begin="-7.95s" repeatCount="indefinite" path="M20,20 H880 V280 H20 Z"/></rect>
+    <rect x="-7" y="-7" width="14" height="14" fill="#c7f23a"><animateMotion dur="8s" begin="-8s" repeatCount="indefinite" path="M20,20 H880 V280 H20 Z"/></rect>
+  </g>
+
+  <!-- LCD scanlines -->
+  <rect width="900" height="300" rx="14" fill="url(#scan)" pointer-events="none"/>
+</svg>
