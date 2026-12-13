@@ -35,7 +35,7 @@ Green LCD nostalgia. One command to install. Nothing else required.
 curl -fsSL https://raw.githubusercontent.com/VijaySathappan79/MetopoeCLI/main/install.sh | bash
 
 # then
-snake3310
+metopoe
 ```
 
 ```powershell
@@ -182,7 +182,7 @@ curl -fsSL https://raw.githubusercontent.com/VijaySathappan79/MetopoeCLI/main/in
 Start playing:
 
 ```bash
-snake3310
+metopoe
 ```
 
 The installers resolve the release through the GitHub API, verify that the
@@ -197,7 +197,7 @@ latest release:
 
 ```bash
 # Ubuntu / Linux
-SNAKE3310_VERSION=1.0.0 bash install.sh
+METOPOE_VERSION=1.0.0 bash install.sh
 ```
 
 ### Download a release
@@ -207,8 +207,8 @@ Each asset also has a `.sha256` checksum file next to it.
 
 | Operating system | Release asset | Contents |
 |:---|:---|:---|
-| Windows x64 | `snake3310-x86_64-pc-windows-msvc.zip` | `snake3310.exe` (installs to `%LOCALAPPDATA%\Programs\snake3310`) |
-| Ubuntu / Linux x86_64 | `snake3310-x86_64-unknown-linux-gnu.tar.gz` | `snake3310` (installs to `~/.local/bin`) |
+| Windows x64 | `metopoe-x86_64-pc-windows-msvc.zip` | `metopoe.exe` (installs to `%LOCALAPPDATA%\Programs\metopoe`) |
+| Ubuntu / Linux x86_64 | `metopoe-x86_64-unknown-linux-gnu.tar.gz` | `metopoe` (installs to `~/.local/bin`) |
 
 > The one-command installers need a **published release** with these assets.
 > Until the first release is published they stop with a
@@ -287,7 +287,7 @@ High scores, settings and the local leaderboard are stored as JSON:
 | macOS | `~/Library/Application Support/snake3310/scores.json` |
 | Linux | `~/.local/share/snake3310/scores.json` |
 
-Override the location with the `SNAKE3310_DATA_DIR` environment variable.
+Override the location with the `METOPOE_DATA_DIR` environment variable (the legacy `SNAKE3310_DATA_DIR` spelling is also accepted). The `snake3310` folder name is kept so existing save files are found unchanged.
 
 ## Technology Stack
 

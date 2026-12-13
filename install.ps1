@@ -7,8 +7,8 @@
     Resolves the latest (or requested) published GitHub Release through the
     GitHub API, verifies that the expected Windows asset exists in that
     release, downloads it, verifies the downloaded size against the asset
-    metadata, and installs snake3310.exe to
-    %LOCALAPPDATA%\Programs\snake3310. No Rust toolchain is required.
+    metadata, and installs metopoe.exe to
+    %LOCALAPPDATA%\Programs\metopoe. No Rust toolchain is required.
 
     A release must actually be published first (see the Releases page).
     Maintainers publish one by pushing a version tag such as v1.0.0, which
@@ -31,12 +31,12 @@ $ErrorActionPreference = "Stop"
 
 $Repo = "VijaySathappan79/MetopoeCLI"
 $ApiBase = "https://api.github.com"
-$AssetName = "snake3310-x86_64-pc-windows-msvc.zip"
+$AssetName = "metopoe-x86_64-pc-windows-msvc.zip"
 
 if (-not $InstallDir) {
-    $InstallDir = Join-Path $env:LOCALAPPDATA "Programs\snake3310"
+    $InstallDir = Join-Path $env:LOCALAPPDATA "Programs\metopoe"
 }
-$ExePath = Join-Path $InstallDir "snake3310.exe"
+$ExePath = Join-Path $InstallDir "metopoe.exe"
 
 function Write-Step([string]$Message) {
     Write-Host "  $Message" -ForegroundColor DarkGray
@@ -93,7 +93,7 @@ Write-Step "Looking up $AssetName in https://github.com/$Repo/releases ..."
 
 try {
     $Release = Invoke-RestMethod -Uri $ApiUrl -UseBasicParsing -Headers @{
-        "User-Agent" = "snake3310-installer"
+        "User-Agent" = "metopoe-installer"
         "Accept"     = "application/vnd.github+json"
     } -ErrorAction Stop
 }
@@ -123,16 +123,16 @@ if (-not $Url -or -not $Url.StartsWith("http")) {
 }
 $ExpectedSize = [long]$Asset.size
 
-$TempDir = Join-Path ([IO.Path]::GetTempPath()) ("snake3310-" + [Guid]::NewGuid().ToString("N"))
+$TempDir = Join-Path ([IO.Path]::GetTempPath()) ("metopoe-" + [Guid]::NewGuid().ToString("N"))
 
 try {
     New-Item -ItemType Directory -Path $TempDir -Force | Out-Null
-    $ZipPath = Join-Path $TempDir "snake3310.zip"
+    $ZipPath = Join-Path $TempDir "metopoe.zip"
 
     Write-Step "Downloading $Url ..."
     try {
         Invoke-WebRequest -Uri $Url -OutFile $ZipPath -UseBasicParsing -Headers @{
-            "User-Agent" = "snake3310-installer"
+            "User-Agent" = "metopoe-installer"
         } -ErrorAction Stop
     }
     catch {
@@ -156,10 +156,10 @@ try {
         Fail "Could not unpack the release archive: $($_.Exception.Message)"
     }
 
-    $Exe = Get-ChildItem -Path $ExtractDir -Recurse -Filter "snake3310.exe" |
+    $Exe = Get-ChildItem -Path $ExtractDir -Recurse -Filter "metopoe.exe" |
         Select-Object -First 1
     if (-not $Exe) {
-        Fail "The release archive did not contain snake3310.exe."
+        Fail "The release archive did not contain metopoe.exe."
     }
 
     New-Item -ItemType Directory -Path $InstallDir -Force | Out-Null
@@ -199,7 +199,7 @@ try {
     }
 
     Write-Host ""
-    Write-Host "  Start playing:  snake3310" -ForegroundColor White
+    Write-Host "  Start playing:  metopoe" -ForegroundColor White
     Write-Host "  If the command is not found, open a new terminal." -ForegroundColor DarkGray
     Write-Host ""
 }

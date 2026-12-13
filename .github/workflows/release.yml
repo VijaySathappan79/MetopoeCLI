@@ -25,10 +25,10 @@ jobs:
         include:
           - os: ubuntu-latest
             target: x86_64-unknown-linux-gnu
-            artifact: snake3310-x86_64-unknown-linux-gnu.tar.gz
+            artifact: metopoe-x86_64-unknown-linux-gnu.tar.gz
           - os: windows-latest
             target: x86_64-pc-windows-msvc
-            artifact: snake3310-x86_64-pc-windows-msvc.zip
+            artifact: metopoe-x86_64-pc-windows-msvc.zip
 
     steps:
       - name: Checkout repository
@@ -58,15 +58,15 @@ jobs:
 
       - name: Smoke-test the binary
         shell: bash
-        run: ./target/${{ matrix.target }}/release/snake3310${{ runner.os == 'Windows' && '.exe' || '' }} --version
+        run: ./target/${{ matrix.target }}/release/metopoe${{ runner.os == 'Windows' && '.exe' || '' }} --version
 
       - name: Package artifact (Linux)
         if: runner.os == 'Linux'
         shell: bash
         run: |
           mkdir -p dist
-          cp target/${{ matrix.target }}/release/snake3310 dist/snake3310
-          tar -czf ${{ matrix.artifact }} -C dist snake3310
+          cp target/${{ matrix.target }}/release/metopoe dist/metopoe
+          tar -czf ${{ matrix.artifact }} -C dist metopoe
           sha256sum ${{ matrix.artifact }} > ${{ matrix.artifact }}.sha256
 
       - name: Package artifact (Windows)
@@ -74,8 +74,8 @@ jobs:
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force -Path dist | Out-Null
-          Copy-Item -LiteralPath "target/${{ matrix.target }}/release/snake3310.exe" -Destination "dist/snake3310.exe"
-          Compress-Archive -LiteralPath "dist/snake3310.exe" -DestinationPath "${{ matrix.artifact }}" -Force
+          Copy-Item -LiteralPath "target/${{ matrix.target }}/release/metopoe.exe" -Destination "dist/metopoe.exe"
+          Compress-Archive -LiteralPath "dist/metopoe.exe" -DestinationPath "${{ matrix.artifact }}" -Force
           $hash = (Get-FileHash -Algorithm SHA256 -LiteralPath "${{ matrix.artifact }}").Hash.ToLowerInvariant()
           Set-Content -LiteralPath "${{ matrix.artifact }}.sha256" -Value "$hash  ${{ matrix.artifact }}"
 

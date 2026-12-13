@@ -196,10 +196,18 @@ pub fn save_path() -> PathBuf {
     data_dir().join("scores.json")
 }
 
+fn custom_data_dir() -> Option<PathBuf> {
+    // METOPOE_DATA_DIR is the current spelling; SNAKE3310_DATA_DIR is still
+    // accepted so existing setups keep working.
+    env::var_os("METOPOE_DATA_DIR")
+        .or_else(|| env::var_os("SNAKE3310_DATA_DIR"))
+        .map(PathBuf::from)
+}
+
 #[cfg(target_os = "windows")]
 fn data_dir() -> PathBuf {
-    if let Some(custom) = env::var_os("SNAKE3310_DATA_DIR") {
-        return PathBuf::from(custom);
+    if let Some(custom) = custom_data_dir() {
+        return custom;
     }
     if let Some(appdata) = env::var_os("APPDATA") {
         return PathBuf::from(appdata).join("snake3310");
@@ -209,8 +217,8 @@ fn data_dir() -> PathBuf {
 
 #[cfg(target_os = "macos")]
 fn data_dir() -> PathBuf {
-    if let Some(custom) = env::var_os("SNAKE3310_DATA_DIR") {
-        return PathBuf::from(custom);
+    if let Some(custom) = custom_data_dir() {
+        return custom;
     }
     home_dir()
         .join("Library")
@@ -220,8 +228,8 @@ fn data_dir() -> PathBuf {
 
 #[cfg(not(any(target_os = "windows", target_os = "macos")))]
 fn data_dir() -> PathBuf {
-    if let Some(custom) = env::var_os("SNAKE3310_DATA_DIR") {
-        return PathBuf::from(custom);
+    if let Some(custom) = custom_data_dir() {
+        return custom;
     }
     if let Some(data_home) = env::var_os("XDG_DATA_HOME") {
         return PathBuf::from(data_home).join("snake3310");

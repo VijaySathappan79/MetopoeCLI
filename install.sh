@@ -13,20 +13,21 @@
 # triggers .github/workflows/release.yml.
 #
 # Environment overrides:
-#   SNAKE3310_VERSION=1.0.0     install a specific release tag
-#   SNAKE3310_INSTALL_DIR=...   install somewhere other than ~/.local/bin
-#   SNAKE3310_NO_PATH=1         do not edit shell startup files
-#   SNAKE3310_API_BASE=...      GitHub API base URL (default https://api.github.com)
+#   METOPOE_VERSION=1.0.0     install a specific release tag
+#   METOPOE_INSTALL_DIR=...   install somewhere other than ~/.local/bin
+#   METOPOE_NO_PATH=1         do not edit shell startup files
+#   METOPOE_API_BASE=...      GitHub API base URL (default https://api.github.com)
+# (The old SNAKE3310_* spellings are still accepted as fallbacks.)
 
 set -eu
 
 REPO="VijaySathappan79/MetopoeCLI"
-API_BASE="${SNAKE3310_API_BASE:-https://api.github.com}"
-VERSION="${SNAKE3310_VERSION:-latest}"
-INSTALL_DIR="${SNAKE3310_INSTALL_DIR:-$HOME/.local/bin}"
+API_BASE="${METOPOE_API_BASE:-${SNAKE3310_API_BASE:-https://api.github.com}}"
+VERSION="${METOPOE_VERSION:-${SNAKE3310_VERSION:-latest}}"
+INSTALL_DIR="${METOPOE_INSTALL_DIR:-${SNAKE3310_INSTALL_DIR:-$HOME/.local/bin}}"
 
-PRIMARY_ASSET="snake3310-x86_64-unknown-linux-gnu.tar.gz"
-FALLBACK_ASSET="snake3310-x86_64-unknown-linux-musl.tar.gz"
+PRIMARY_ASSET="metopoe-x86_64-unknown-linux-gnu.tar.gz"
+FALLBACK_ASSET="metopoe-x86_64-unknown-linux-musl.tar.gz"
 
 say() {
     printf '  %s\n' "$1"
@@ -65,7 +66,7 @@ esac
 command -v curl >/dev/null 2>&1 || fail "curl is required."
 command -v tar >/dev/null 2>&1 || fail "tar is required."
 
-TMP_DIR="$(mktemp -d 2>/dev/null || mktemp -d -t snake3310)"
+TMP_DIR="$(mktemp -d 2>/dev/null || mktemp -d -t metopoe)"
 cleanup() {
     rm -rf "$TMP_DIR"
 }
@@ -92,7 +93,7 @@ say "Release: $VERSION"
 say "Looking up a Linux asset in https://github.com/$REPO/releases ..."
 
 if ! curl -fsSL --proto '=https' --tlsv1.2 --retry 3 --retry-delay 1 \
-    -H "User-Agent: snake3310-installer" \
+    -H "User-Agent: metopoe-installer" \
     -H "Accept: application/vnd.github+json" \
     -o "$TMP_DIR/release.json" "$API_URL" 2>/dev/null; then
     fail "No published GitHub release was found for $REPO (requested: $VERSION), or the GitHub API could not be reached. A release must be published before the one-command installer can work: see https://github.com/$REPO/releases"
@@ -143,7 +144,7 @@ ARCHIVE="$TMP_DIR/$ASSET_NAME"
 
 say "Downloading $ASSET_URL ..."
 if ! curl -fL --proto '=https' --tlsv1.2 --retry 3 --retry-delay 1 \
-    -H "User-Agent: snake3310-installer" \
+    -H "User-Agent: metopoe-installer" \
     -o "$ARCHIVE" "$ASSET_URL" 2>/dev/null; then
     fail "Could not download $ASSET_URL"
 fi
@@ -164,12 +165,12 @@ esac
 say "Unpacking..."
 tar -xzf "$ARCHIVE" -C "$TMP_DIR" || fail "Could not unpack the release archive."
 
-BINARY="$(find "$TMP_DIR" -type f -name snake3310 | head -n 1)"
-[ -n "$BINARY" ] || fail "The release archive did not contain snake3310."
+BINARY="$(find "$TMP_DIR" -type f -name metopoe | head -n 1)"
+[ -n "$BINARY" ] || fail "The release archive did not contain metopoe."
 
 mkdir -p "$INSTALL_DIR" || fail "Could not create $INSTALL_DIR."
-cp "$BINARY" "$INSTALL_DIR/snake3310" || fail "Could not install to $INSTALL_DIR."
-chmod 755 "$INSTALL_DIR/snake3310"
+cp "$BINARY" "$INSTALL_DIR/metopoe" || fail "Could not install to $INSTALL_DIR."
+chmod 755 "$INSTALL_DIR/metopoe"
 
 # ---------------------------------------------------------------------------
 # PATH
@@ -179,19 +180,19 @@ PATH_UPDATED=""
 case ":$PATH:" in
     *":$INSTALL_DIR:"*) ;;
     *)
-        if [ "${SNAKE3310_NO_PATH:-0}" != "1" ]; then
+        if [ "${METOPOE_NO_PATH:-${SNAKE3310_NO_PATH:-0}}" != "1" ]; then
             LINE="export PATH=\"$INSTALL_DIR:\$PATH\""
             for RC in "$HOME/.bashrc" "$HOME/.zshrc"; do
                 if [ -f "$RC" ] && ! grep -Fq "$INSTALL_DIR" "$RC"; then
-                    printf '\n# snake3310\n%s\n' "$LINE" >>"$RC"
+                    printf '\n# metopoe\n%s\n' "$LINE" >>"$RC"
                     PATH_UPDATED="$PATH_UPDATED $RC"
                 fi
             done
             if [ -z "$PATH_UPDATED" ] && [ ! -f "$HOME/.profile" ]; then
-                printf '\n# snake3310\n%s\n' "$LINE" >>"$HOME/.profile"
+                printf '\n# metopoe\n%s\n' "$LINE" >>"$HOME/.profile"
                 PATH_UPDATED="$PATH_UPDATED $HOME/.profile"
             elif [ -z "$PATH_UPDATED" ] && ! grep -Fq "$INSTALL_DIR" "$HOME/.profile"; then
-                printf '\n# snake3310\n%s\n' "$LINE" >>"$HOME/.profile"
+                printf '\n# metopoe\n%s\n' "$LINE" >>"$HOME/.profile"
                 PATH_UPDATED="$PATH_UPDATED $HOME/.profile"
             fi
         fi
@@ -203,8 +204,8 @@ esac
 # ---------------------------------------------------------------------------
 
 printf '\n'
-printf '  Installed to %s/snake3310\n' "$INSTALL_DIR"
-"$INSTALL_DIR/snake3310" --version 2>/dev/null || true
+printf '  Installed to %s/metopoe\n' "$INSTALL_DIR"
+"$INSTALL_DIR/metopoe" --version 2>/dev/null || true
 
 if [ -n "$PATH_UPDATED" ]; then
     printf '  Added %s to PATH in:%s\n' "$INSTALL_DIR" "$PATH_UPDATED"
@@ -212,5 +213,5 @@ if [ -n "$PATH_UPDATED" ]; then
 fi
 
 printf '\n'
-printf '  Start playing:  snake3310\n'
+printf '  Start playing:  metopoe\n'
 printf '\n'

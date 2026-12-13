@@ -1,5 +1,5 @@
 [package]
-name = "snake3310"
+name = "metopoe"
 version = "1.0.0"
 edition = "2021"
 description = "SNAKE // 3310 — the classic Nokia Snake, rebuilt as a terminal arcade game."
@@ -10,7 +10,7 @@ keywords = ["snake", "game", "terminal", "nokia", "ratatui"]
 categories = ["games", "command-line-utilities"]
 
 [[bin]]
-name = "snake3310"
+name = "metopoe"
 path = "src/main.rs"
 
 [dependencies]

@@ -592,7 +592,7 @@ fn main() -> io::Result<()> {
     let args: Vec<String> = std::env::args().skip(1).collect();
 
     if args.iter().any(|arg| arg == "--version" || arg == "-V") {
-        println!("snake3310 {}", env!("CARGO_PKG_VERSION"));
+        println!("metopoe {}", env!("CARGO_PKG_VERSION"));
         return Ok(());
     }
 
@@ -614,9 +614,9 @@ fn print_help() {
 SNAKE // 3310 — the classic never dies.
 
 USAGE:
-    snake3310              Start the game
-    snake3310 --help       Show this help
-    snake3310 --version    Print the version
+    metopoe              Start the game
+    metopoe --help       Show this help
+    metopoe --version    Print the version
 
 CONTROLS:
     Arrows / WASD     Move / navigate
